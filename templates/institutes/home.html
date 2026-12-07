@@ -5,28 +5,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>CoachingHub | Find Your Best Coaching Institute</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
 
     <style>
         body {
             font-family: Arial, sans-serif;
-            background: #f8fafc;
+            background-color: #f8f9fa;
+            color: #212529;
         }
 
         .navbar {
-            background: #102a43;
+            background-color: #ffffff;
         }
 
         .navbar-brand {
             font-size: 25px;
             font-weight: bold;
-            color: white;
+            color: #0d6efd;
         }
 
         .hero {
-            background: linear-gradient(120deg, #102a43, #2563a6);
+            background: linear-gradient(120deg, #0d6efd, #084298);
             color: white;
             padding: 85px 20px;
             text-align: center;
@@ -37,157 +41,407 @@
             font-weight: bold;
         }
 
+        .hero p {
+            font-size: 18px;
+            margin-top: 15px;
+        }
+
         .search-box {
-            background: white;
-            padding: 12px;
-            border-radius: 10px;
             max-width: 750px;
             margin: 30px auto 0;
         }
 
         .section-title {
             font-weight: bold;
-            color: #102a43;
+            margin-bottom: 15px;
         }
 
         .institute-card {
             border: none;
             border-radius: 12px;
             transition: 0.3s;
+            overflow: hidden;
         }
 
         .institute-card:hover {
             transform: translateY(-5px);
-            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+
+        .category-badge {
+            background-color: #e7f1ff;
+            color: #0d6efd;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .branch-info {
+            background-color: #f1f5f9;
+            padding: 12px;
+            border-radius: 8px;
         }
 
         .footer {
-            background: #102a43;
+            background-color: #17202a;
             color: white;
-            padding: 25px;
-            margin-top: 60px;
+            padding: 30px 0;
+            margin-top: 50px;
+        }
+
+        .empty-message {
+            padding: 50px 15px;
+        }
+
+        @media (max-width: 576px) {
+            .hero h1 {
+                font-size: 30px;
+            }
+
+            .hero {
+                padding: 60px 15px;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark">
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg shadow-sm">
     <div class="container">
-        <a class="navbar-brand" href="/">CoachingHub</a>
 
-        <button class="navbar-toggler" type="button"
-                data-bs-toggle="collapse" data-bs-target="#navbarMenu">
+        <a class="navbar-brand" href="/">
+            CoachingHub
+        </a>
+
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNavbar"
+                aria-controls="mainNavbar"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+
             <span class="navbar-toggler-icon"></span>
+
         </button>
 
-        <div class="collapse navbar-collapse" id="navbarMenu">
+        <div class="collapse navbar-collapse" id="mainNavbar">
+
             <ul class="navbar-nav ms-auto">
+
                 <li class="nav-item">
-                    <a class="nav-link active" href="/">Home</a>
+                    <a class="nav-link active" href="/">
+                        Home
+                    </a>
                 </li>
+
                 <li class="nav-item">
-                    <a class="nav-link" href="#">Institutes</a>
+                    <a class="nav-link" href="#institutes">
+                        Institutes
+                    </a>
                 </li>
+
                 <li class="nav-item">
-                    <a class="nav-link" href="#">Courses</a>
+                    <a class="nav-link" href="#about">
+                        About
+                    </a>
                 </li>
+
                 <li class="nav-item">
-                    <a class="nav-link" href="/admin/">Admin</a>
+                    <a class="nav-link" href="#contact">
+                        Contact
+                    </a>
                 </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/admin/">
+                        Admin
+                    </a>
+                </li>
+
             </ul>
+
         </div>
     </div>
 </nav>
 
+
+<!-- HERO SECTION -->
 <section class="hero">
+
     <div class="container">
+
         <h1>Find the Right Coaching Institute</h1>
-        <p class="lead mt-3">
-            Discover coaching institutes, courses and branches across India.
+
+        <p>
+            Discover coaching institutes, courses and branches
+            across India.
         </p>
 
+        <!-- SEARCH FORM -->
         <div class="search-box">
-            <form class="d-flex gap-2">
-                <input type="text" class="form-control"
-                       placeholder="Search institutes, courses or cities...">
-                <button class="btn btn-primary px-4" type="button">
-                    Search
-                </button>
+
+            <form method="get" action="/">
+
+                <div class="input-group input-group-lg">
+
+                    <input type="text"
+                           class="form-control"
+                           name="q"
+                           value="{{ query }}"
+                           placeholder="Search by institute, city, state or course..."
+                           aria-label="Search institutes">
+
+                    <button class="btn btn-warning"
+                            type="submit">
+                        Search
+                    </button>
+
+                </div>
+
             </form>
+
+            {% if query %}
+                <div class="mt-3">
+                    <a href="/" class="btn btn-outline-light btn-sm">
+                        Clear Search
+                    </a>
+                </div>
+            {% endif %}
+
         </div>
+
     </div>
+
 </section>
 
-<section class="container my-5">
-    <h2 class="section-title mb-4">Popular Categories</h2>
 
-    <div class="row g-3">
-        <div class="col-md-3 col-6">
-            <div class="card p-4 text-center">
-                <h5>Engineering</h5>
-                <p class="text-muted mb-0">JEE Preparation</p>
-            </div>
-        </div>
+<!-- INSTITUTE SECTION -->
+<section class="container py-5" id="institutes">
 
-        <div class="col-md-3 col-6">
-            <div class="card p-4 text-center">
-                <h5>Medical</h5>
-                <p class="text-muted mb-0">NEET Preparation</p>
-            </div>
-        </div>
+    <div class="text-center mb-4">
 
-        <div class="col-md-3 col-6">
-            <div class="card p-4 text-center">
-                <h5>Government</h5>
-                <p class="text-muted mb-0">UPSC & MPPSC</p>
-            </div>
-        </div>
+        <h2 class="section-title">
 
-        <div class="col-md-3 col-6">
-            <div class="card p-4 text-center">
-                <h5>Foundation</h5>
-                <p class="text-muted mb-0">School Preparation</p>
-            </div>
-        </div>
+            {% if query %}
+                Search Results for "{{ query }}"
+            {% else %}
+                Popular Coaching Institutes
+            {% endif %}
+
+        </h2>
+
+        <p class="text-muted">
+
+            {% if query %}
+                Institutes matching your search.
+            {% else %}
+                Explore coaching institutes and their available branches.
+            {% endif %}
+
+        </p>
+
     </div>
+
+
+    <div class="row">
+
+        {% for institute in institutes %}
+
+        <div class="col-lg-4 col-md-6 mb-4">
+
+            <div class="card institute-card h-100 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <!-- INSTITUTE NAME -->
+                    <h5 class="card-title fw-bold">
+                        {{ institute.name }}
+                    </h5>
+
+
+                    <!-- CATEGORY -->
+                    <div class="mb-3">
+
+                        {% if institute.category %}
+
+                            <span class="category-badge">
+                                {{ institute.category.name }}
+                            </span>
+
+                        {% else %}
+
+                            <span class="category-badge">
+                                Category not added
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- DESCRIPTION -->
+                    <p class="text-muted">
+
+                        {{ institute.description|default:"Description not available."|truncatewords:25 }}
+
+                    </p>
+
+
+                    <!-- ESTABLISHED YEAR -->
+                    {% if institute.established_year %}
+
+                        <p class="small mb-2">
+                            <strong>Established:</strong>
+                            {{ institute.established_year }}
+                        </p>
+
+                    {% endif %}
+
+
+                    <hr>
+
+
+                    <!-- BRANCH INFORMATION -->
+                    <h6 class="fw-bold mb-3">
+                        Available Branches
+                    </h6>
+
+                    {% for branch in institute.branches.all %}
+
+                        {% if branch.is_active %}
+
+                            <div class="branch-info mb-2">
+
+                                <strong>
+                                    {{ branch.branch_name|default:branch.city }}
+                                </strong>
+
+                                <p class="mb-0 small text-muted">
+                                    {{ branch.city }}, {{ branch.state }}
+                                </p>
+
+                                {% if branch.area %}
+                                    <p class="mb-0 small text-muted">
+                                        Area: {{ branch.area }}
+                                    </p>
+                                {% endif %}
+
+                            </div>
+
+                        {% endif %}
+
+                    {% empty %}
+
+                        <p class="text-muted small">
+                            No branches available.
+                        </p>
+
+                    {% endfor %}
+
+
+                    <!-- VERIFICATION STATUS -->
+                    <div class="mt-3">
+
+                        {% if institute.is_verified %}
+
+                            <span class="badge bg-success">
+                                Verified
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-secondary">
+                                Not Verified
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <!-- NO RESULTS -->
+        <div class="col-12 text-center empty-message">
+
+            <h4>No Institutes Found</h4>
+
+            <p class="text-muted">
+                We couldn't find any institute matching
+                "{{ query }}".
+            </p>
+
+            <a href="/" class="btn btn-primary">
+                View All Institutes
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
 </section>
 
-<section class="container my-5">
-    <h2 class="section-title mb-4">Featured Institutes</h2>
 
-    <div class="row g-4">
-        <div class="col-md-4">
-            <div class="card institute-card p-4">
-                <h5>ALLEN Career Institute</h5>
-                <p class="text-muted">Engineering and Medical Preparation</p>
-                <span class="badge bg-primary">Indore</span>
-            </div>
-        </div>
+<!-- ABOUT SECTION -->
+<section class="bg-white py-5" id="about">
 
-        <div class="col-md-4">
-            <div class="card institute-card p-4">
-                <h5>Physics Wallah</h5>
-                <p class="text-muted">JEE and NEET Preparation</p>
-                <span class="badge bg-primary">Indore</span>
-            </div>
-        </div>
+    <div class="container text-center">
 
-        <div class="col-md-4">
-            <div class="card institute-card p-4">
-                <h5>Aakash Institute</h5>
-                <p class="text-muted">Medical and Engineering Preparation</p>
-                <span class="badge bg-primary">Indore</span>
-            </div>
-        </div>
+        <h2 class="section-title">
+            About CoachingHub
+        </h2>
+
+        <p class="text-muted mx-auto"
+           style="max-width: 750px;">
+
+            CoachingHub is a directory platform designed to help
+            students discover coaching institutes across India.
+
+            Students can explore institutes, compare available
+            courses and find branch information in one place.
+
+        </p>
+
     </div>
+
 </section>
 
-<footer class="footer text-center">
-    <p class="mb-0">© 2026 CoachingHub. All Rights Reserved.</p>
+
+<!-- FOOTER -->
+<footer class="footer" id="contact">
+
+    <div class="container text-center">
+
+        <h4 class="fw-bold">
+            CoachingHub
+        </h4>
+
+        <p class="mb-2">
+            Find the right institute for your future.
+        </p>
+
+        <p class="small text-secondary mb-0">
+            © 2026 CoachingHub. All Rights Reserved.
+        </p>
+
+    </div>
+
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Bootstrap JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
 
 </body>
 </html>
