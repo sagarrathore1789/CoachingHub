@@ -94,7 +94,7 @@ class Branch(models.Model):
     state = models.CharField(max_length=100, default='Madhya Pradesh')
     city = models.CharField(max_length=100)
     area = models.CharField(max_length=150, blank=True)
-    address = models.TextField()
+    address = models.TextField(blank=True)
     pincode = models.CharField(max_length=10, blank=True)
 
     is_active = models.BooleanField(default=True)

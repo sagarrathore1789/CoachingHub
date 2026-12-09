@@ -138,7 +138,7 @@
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="#institutes">
+                    <a class="nav-link" href="{% url 'institute_list' %}">
                         Institutes
                     </a>
                 </li>
@@ -257,8 +257,11 @@
                 <div class="card-body p-4">
 
                     <!-- INSTITUTE NAME -->
-                    <h5 class="card-title fw-bold">
-                        {{ institute.name }}
+                   <h5 class="card-title fw-bold">
+                    <a href="{% url 'institute_detail' institute.pk %}"
+                     class="text-decoration-none text-dark">
+                      {{ institute.name }}
+                    </a>
                     </h5>
 
 
