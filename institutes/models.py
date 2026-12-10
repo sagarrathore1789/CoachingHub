@@ -127,7 +127,6 @@ class Contact(models.Model):
     def __str__(self):
         return f"{self.branch} - {self.contact_type}"
 
-
 class Location(models.Model):
     branch = models.OneToOneField(
         Branch,
@@ -141,6 +140,7 @@ class Location(models.Model):
         blank=True,
         null=True
     )
+
     longitude = models.DecimalField(
         max_digits=10,
         decimal_places=7,
@@ -152,3 +152,41 @@ class Location(models.Model):
 
     def __str__(self):
         return f"Location - {self.branch}"
+
+class Contact(models.Model):
+
+    CONTACT_TYPES = [
+        ('PHONE', 'Phone'),
+        ('EMAIL', 'Email'),
+        ('WHATSAPP', 'WhatsApp'),
+    ]
+
+    branch = models.ForeignKey(
+        Branch,
+        on_delete=models.CASCADE,
+        related_name='contacts'
+    )
+
+    contact_type = models.CharField(
+        max_length=20,
+        choices=CONTACT_TYPES
+    )
+
+    value = models.CharField(max_length=200)
+
+    label = models.CharField(
+        max_length=100,
+        blank=True,
+        help_text="Example: Main Office, Admission Enquiry"
+    )
+
+    is_primary = models.BooleanField(default=False)
+
+    is_verified = models.BooleanField(default=False)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.branch} - {self.get_contact_type_display()} - {self.value}"

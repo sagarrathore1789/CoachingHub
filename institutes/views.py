@@ -1,6 +1,6 @@
-
-from django.shortcuts import render, get_object_or_404
+from .models import Institute, Category, Course, Branch, Location,get_object_or_404
 from django.db.models import Q
+from django.shortcuts import render
 from django.urls import reverse
 
 from .models import Institute, Category, Course, Branch
@@ -33,6 +33,7 @@ def home(request):
     })
 
 
+
 def institute_list(request):
     query = request.GET.get('q', '').strip()
     city = request.GET.get('city', '').strip()
@@ -40,15 +41,16 @@ def institute_list(request):
     category_id = request.GET.get('category', '').strip()
     course_id = request.GET.get('course', '').strip()
 
-    institutes = Institute.objects.filter(
-        is_active=True
-    ).select_related(
+    # Get all institutes, including inactive ones.
+    institutes = Institute.objects.all().select_related(
         'category'
     ).prefetch_related(
+        'branches',
         'branches__location',
         'courses'
     )
 
+    # Search institute name and related information.
     if query:
         institutes = institutes.filter(
             Q(name__icontains=query) |
@@ -58,23 +60,27 @@ def institute_list(request):
             Q(courses__name__icontains=query)
         )
 
+    # City filter
     if city:
         institutes = institutes.filter(
             branches__city__iexact=city,
             branches__is_active=True
         )
 
+    # State filter
     if state:
         institutes = institutes.filter(
             branches__state__iexact=state,
             branches__is_active=True
         )
 
+    # Category filter
     if category_id.isdigit():
         institutes = institutes.filter(
             category_id=int(category_id)
         )
 
+    # Course filter
     if course_id.isdigit():
         institutes = institutes.filter(
             courses__id=int(course_id)
@@ -82,15 +88,18 @@ def institute_list(request):
 
     institutes = institutes.distinct().order_by('name')
 
+    # Categories and courses
     categories = Category.objects.all().order_by('name')
     courses = Course.objects.all().order_by('name')
 
+    # City dropdown
     cities = Branch.objects.filter(
         is_active=True
     ).values_list(
         'city', flat=True
     ).distinct().order_by('city')
 
+    # State dropdown
     states = Branch.objects.filter(
         is_active=True
     ).values_list(
@@ -108,7 +117,10 @@ def institute_list(request):
 
             try:
                 location = branch.location
-            except Branch.location.RelatedObjectDoesNotExist:
+            except Location.DoesNotExist:
+                continue
+
+            if not location.is_verified:
                 continue
 
             if location.latitude is None or location.longitude is None:
