@@ -1,25 +1,28 @@
 
-{% load static %}
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Coaching Institutes | CoachingHub</title>
+    <title>CoachingHub | Find Coaching Institutes</title>
 
     <!-- Bootstrap 5 -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
 
-    <!-- Leaflet CSS -->
-    <link rel="stylesheet"
-          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <!-- MapLibre GL CSS -->
+    <link
+        href="https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.css"
+        rel="stylesheet"
+    >
 
     <style>
         body {
-            background-color: #f5f7fb;
+            background: #f5f7fb;
             font-family: Arial, sans-serif;
         }
 
@@ -28,62 +31,86 @@
         }
 
         .navbar-brand {
+            color: white;
             font-size: 25px;
             font-weight: bold;
-            color: white !important;
         }
 
-        .page-header {
+        .navbar-brand:hover {
+            color: #bfdbfe;
+        }
+
+        .hero {
             background: linear-gradient(135deg, #172554, #2563eb);
             color: white;
-            padding: 45px 0;
+            padding: 55px 20px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-weight: bold;
         }
 
         .filter-card {
             background: white;
-            border-radius: 12px;
             padding: 22px;
+            border-radius: 12px;
             box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+            margin-top: -25px;
+            position: relative;
         }
 
-        #instituteMap {
-            width: 100%;
-            height: 450px;
-            border-radius: 12px;
-            z-index: 1;
+        .section-title {
+            font-weight: bold;
+            color: #172554;
+            margin-bottom: 20px;
         }
 
         .institute-card {
-            background: white;
             border: none;
             border-radius: 12px;
             height: 100%;
-            box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+            box-shadow: 0 3px 15px rgba(0,0,0,0.07);
             transition: 0.2s;
         }
 
         .institute-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 7px 20px rgba(0,0,0,0.10);
-        }
-
-        .institute-card .card-body {
-            padding: 22px;
+            transform: translateY(-5px);
+            box-shadow: 0 8px 22px rgba(0,0,0,0.12);
         }
 
         .category-badge {
             background: #dbeafe;
-            color: #1d4ed8;
-            padding: 5px 10px;
+            color: #1e40af;
+            padding: 6px 12px;
             border-radius: 20px;
             font-size: 12px;
         }
 
-        .map-section {
+        .branch-item {
+            background: #f8fafc;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .map-card {
             background: white;
-            padding: 20px;
+            padding: 15px;
             border-radius: 12px;
             box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+        }
+
+        #instituteMap {
+            height: 450px;
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .map-status {
+            font-size: 13px;
+            margin-top: 10px;
         }
 
         footer {
@@ -91,6 +118,7 @@
             color: white;
             padding: 20px;
             margin-top: 50px;
+            text-align: center;
         }
     </style>
 </head>
@@ -105,11 +133,12 @@
             CoachingHub
         </a>
 
-        <button class="navbar-toggler bg-light"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#navbarMenu">
-
+        <button
+            class="navbar-toggler bg-light"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#navbarMenu"
+        >
             <span class="navbar-toggler-icon"></span>
         </button>
 
@@ -139,50 +168,56 @@
                 </li>
 
             </ul>
+
         </div>
     </div>
 </nav>
 
 
-<!-- PAGE HEADER -->
-<section class="page-header">
+<!-- HERO SECTION -->
+<section class="hero">
+
     <div class="container">
 
-        <h1 class="fw-bold">
-            Find Coaching Institutes
-        </h1>
+        <h1>Find the Best Coaching Institutes</h1>
 
-        <p class="mb-0">
+        <p class="mt-3">
             Discover coaching institutes, courses and branches across India.
         </p>
 
     </div>
+
 </section>
 
 
-<div class="container my-5">
+<div class="container">
 
-    <!-- SEARCH AND FILTERS -->
-    <div class="filter-card mb-4">
-
-        <h4 class="mb-3">Search Institutes</h4>
+    <!-- FILTER SECTION -->
+    <div class="filter-card mb-5">
 
         <form method="GET" action="{% url 'institute_list' %}">
 
             <div class="row g-3">
 
-                <div class="col-md-4">
-                    <label class="form-label">Institute Name</label>
+                <!-- Search -->
+                <div class="col-lg-3 col-md-6">
 
-                    <input type="text"
-                           name="q"
-                           class="form-control"
-                           placeholder="Search institute..."
-                           value="{{ query }}">
+                    <label class="form-label">Search</label>
+
+                    <input
+                        type="text"
+                        name="q"
+                        class="form-control"
+                        placeholder="Institute, city or course"
+                        value="{{ query }}"
+                    >
+
                 </div>
 
 
-                <div class="col-md-2">
+                <!-- City -->
+                <div class="col-lg-2 col-md-6">
+
                     <label class="form-label">City</label>
 
                     <select name="city" class="form-select">
@@ -190,17 +225,24 @@
                         <option value="">All Cities</option>
 
                         {% for item in cities %}
-                            <option value="{{ item }}"
-                                {% if selected_city == item %}selected{% endif %}>
+
+                            <option
+                                value="{{ item }}"
+                                {% if selected_city == item %}selected{% endif %}
+                            >
                                 {{ item }}
                             </option>
+
                         {% endfor %}
 
                     </select>
+
                 </div>
 
 
-                <div class="col-md-2">
+                <!-- State -->
+                <div class="col-lg-2 col-md-6">
+
                     <label class="form-label">State</label>
 
                     <select name="state" class="form-select">
@@ -208,17 +250,24 @@
                         <option value="">All States</option>
 
                         {% for item in states %}
-                            <option value="{{ item }}"
-                                {% if selected_state == item %}selected{% endif %}>
+
+                            <option
+                                value="{{ item }}"
+                                {% if selected_state == item %}selected{% endif %}
+                            >
                                 {{ item }}
                             </option>
+
                         {% endfor %}
 
                     </select>
+
                 </div>
 
 
-                <div class="col-md-2">
+                <!-- Category -->
+                <div class="col-lg-2 col-md-6">
+
                     <label class="form-label">Category</label>
 
                     <select name="category" class="form-select">
@@ -226,17 +275,24 @@
                         <option value="">All Categories</option>
 
                         {% for category in categories %}
-                            <option value="{{ category.id }}"
-                                {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>
+
+                            <option
+                                value="{{ category.id }}"
+                                {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}
+                            >
                                 {{ category.name }}
                             </option>
+
                         {% endfor %}
 
                     </select>
+
                 </div>
 
 
-                <div class="col-md-2">
+                <!-- Course -->
+                <div class="col-lg-2 col-md-6">
+
                     <label class="form-label">Course</label>
 
                     <select name="course" class="form-select">
@@ -244,28 +300,40 @@
                         <option value="">All Courses</option>
 
                         {% for course in courses %}
-                            <option value="{{ course.id }}"
-                                {% if selected_course == course.id|stringformat:"s" %}selected{% endif %}>
+
+                            <option
+                                value="{{ course.id }}"
+                                {% if selected_course == course.id|stringformat:"s" %}selected{% endif %}
+                            >
                                 {{ course.name }}
                             </option>
+
                         {% endfor %}
 
                     </select>
+
                 </div>
 
 
-                <div class="col-12">
+                <!-- Search Button -->
+                <div class="col-lg-1 col-md-6 d-flex align-items-end">
 
-                    <button type="submit" class="btn btn-primary px-4">
+                    <button type="submit" class="btn btn-primary w-100">
                         Search
                     </button>
 
-                    <a href="{% url 'institute_list' %}"
-                       class="btn btn-outline-secondary px-4">
-                        Reset
-                    </a>
-
                 </div>
+
+            </div>
+
+            <div class="mt-3">
+
+                <a
+                    href="{% url 'institute_list' %}"
+                    class="btn btn-outline-secondary btn-sm"
+                >
+                    Clear Filters
+                </a>
 
             </div>
 
@@ -275,295 +343,380 @@
 
 
     <!-- MAP SECTION -->
-    <div class="map-section mb-5">
+    <section class="mb-5">
 
-        <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="section-title">
+            Find Institutes on Map
+        </h3>
 
-            <div>
-                <h3 class="fw-bold mb-1">Institute Locations</h3>
+        <div class="map-card">
 
-                <p class="text-muted mb-0">
-                    Explore available branch locations on the map.
-                </p>
+            <div id="instituteMap"></div>
+
+            <div id="mapStatus" class="map-status text-muted">
+                Loading map...
             </div>
 
         </div>
 
-        <div id="instituteMap"></div>
-
-        <p class="text-muted small mt-2 mb-0">
-            Map data © OpenStreetMap contributors.
-        </p>
-
-    </div>
+    </section>
 
 
-    <!-- INSTITUTE LIST -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <!-- INSTITUTE CARDS -->
+    <section class="mb-5">
 
-        <h3 class="fw-bold mb-0">
-            Coaching Institutes
-        </h3>
+        <div class="d-flex justify-content-between align-items-center mb-4">
 
-        <span class="text-muted">
-            {{ institutes|length }} results
-        </span>
+            <h3 class="section-title mb-0">
+                Coaching Institutes
+            </h3>
 
-    </div>
+            <span class="badge bg-primary">
+                {{ institutes|length }} Institutes
+            </span>
+
+        </div>
 
 
-    <div class="row g-4">
+        <div class="row g-4">
 
-        {% for institute in institutes %}
+            {% for institute in institutes %}
 
-            <div class="col-lg-4 col-md-6">
+                <div class="col-lg-4 col-md-6">
 
-                <div class="card institute-card">
+                    <div class="card institute-card">
 
-                    <div class="card-body">
+                        <div class="card-body">
 
-                        <div class="d-flex justify-content-between mb-3">
+                            <!-- CATEGORY AND VERIFICATION -->
+                            <div class="d-flex justify-content-between mb-3">
 
-                            <span class="category-badge">
-                                {{ institute.category|default:"Other" }}
-                            </span>
-
-                            {% if institute.is_verified %}
-                                <span class="badge bg-success">
-                                    Verified
+                                <span class="category-badge">
+                                    {{ institute.category|default:"Other" }}
                                 </span>
-                            {% else %}
-                                <span class="badge bg-secondary">
-                                    Not Verified
-                                </span>
-                            {% endif %}
 
-                        </div>
+                                {% if institute.is_verified %}
 
+                                    <span class="badge bg-success">
+                                        Verified
+                                    </span>
 
-                        <h5 class="fw-bold">
-                            {{ institute.name }}
-                        </h5>
+                                {% else %}
 
+                                    <span class="badge bg-secondary">
+                                        Not Verified
+                                    </span>
 
-                        {% if institute.established_year %}
-                            <p class="text-muted small">
-                                Established: {{ institute.established_year }}
-                            </p>
-                        {% endif %}
+                                {% endif %}
+
+                            </div>
 
 
-                        <p class="text-muted">
-                            {{ institute.description|truncatewords:20 }}
-                        </p>
+                            <!-- INSTITUTE NAME -->
+                            <h5 class="fw-bold text-dark">
+                                {{ institute.name }}
+                            </h5>
 
 
-                        <h6 class="fw-bold mt-3">Courses</h6>
+                            <!-- ESTABLISHED YEAR -->
+                            {% if institute.established_year %}
 
-                        {% for course in institute.courses.all %}
-
-                            <span class="badge bg-light text-dark border mb-1">
-                                {{ course.name }}
-                            </span>
-
-                        {% empty %}
-
-                            <span class="text-muted small">
-                                No courses added yet.
-                            </span>
-
-                        {% endfor %}
-
-
-                        <h6 class="fw-bold mt-3">Branches</h6>
-
-                        {% for branch in institute.branches.all %}
-
-                            {% if branch.is_active %}
-
-                                <p class="small text-muted mb-1">
-                                    <i class="text-primary">●</i>
-                                    {{ branch.branch_name|default:branch.city }},
-                                    {{ branch.city }}, {{ branch.state }}
+                                <p class="text-muted small">
+                                    Established: {{ institute.established_year }}
                                 </p>
 
                             {% endif %}
 
-                        {% empty %}
 
-                            <p class="text-muted small">
-                                No branches available.
+                            <!-- DESCRIPTION -->
+                            <p class="text-secondary">
+
+                                {{ institute.description|default:"No description available."|truncatewords:22 }}
+
                             </p>
 
-                        {% endfor %}
+
+                            <!-- COURSES -->
+                            <h6 class="fw-bold mt-3">
+                                Courses
+                            </h6>
+
+                            <div class="mb-3">
+
+                                {% for course in institute.courses.all %}
+
+                                    <span class="badge bg-light text-dark border mb-1">
+                                        {{ course.name }}
+                                    </span>
+
+                                {% empty %}
+
+                                    <span class="text-muted small">
+                                        No courses added yet.
+                                    </span>
+
+                                {% endfor %}
+
+                            </div>
 
 
-                        <a href="{% url 'institute_detail' institute.pk %}"
-                           class="btn btn-primary w-100 mt-3">
+                            <!-- BRANCHES -->
+                            <h6 class="fw-bold">
+                                Branches
+                            </h6>
 
-                            View Details
+                            <div class="mb-3">
 
-                        </a>
+                                {% for branch in institute.branches.all %}
+
+                                    {% if branch.is_active %}
+
+                                        <div class="branch-item">
+
+                                            <strong>
+                                                {{ branch.branch_name|default:branch.city }}
+                                            </strong>
+
+                                            <div class="small text-muted">
+
+                                                {{ branch.area }}
+
+                                                {% if branch.area %},{% endif %}
+
+                                                {{ branch.city }},
+                                                {{ branch.state }}
+
+                                            </div>
+
+                                        </div>
+
+                                    {% endif %}
+
+                                {% empty %}
+
+                                    <span class="text-muted small">
+                                        No branches available.
+                                    </span>
+
+                                {% endfor %}
+
+                            </div>
+
+
+                            <!-- VIEW DETAILS -->
+                            <a
+                                href="{% url 'institute_detail' institute.pk %}"
+                                class="btn btn-primary w-100"
+                            >
+                                View Details
+                            </a>
+
+                        </div>
 
                     </div>
 
                 </div>
 
-            </div>
+            {% empty %}
 
-        {% empty %}
+                <div class="col-12">
 
-            <div class="col-12">
+                    <div class="alert alert-warning text-center">
+                        No coaching institutes found.
+                    </div>
 
-                <div class="alert alert-info text-center">
-                    No coaching institutes found.
                 </div>
 
-            </div>
+            {% endfor %}
 
-        {% endfor %}
+        </div>
 
-    </div>
+    </section>
 
 </div>
 
 
 <!-- FOOTER -->
-<footer class="text-center">
+<footer>
 
-    <div class="container">
-
-        <p class="mb-0">
-            © 2026 CoachingHub. All Rights Reserved.
-        </p>
-
-    </div>
+    <p class="mb-0">
+        © 2026 CoachingHub. All Rights Reserved.
+    </p>
 
 </footer>
 
 
-<!-- Bootstrap JS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
-</script>
-
-<!-- Leaflet JS -->
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
-</script>
+<!-- BOOTSTRAP JAVASCRIPT -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 
-<!-- MAP DATA FROM DJANGO -->
+<!-- DJANGO MAP DATA -->
 {{ map_points|json_script:"map-points-data" }}
 
 
-<script>
+<!-- MAPLIBRE + OPENFREEMAP -->
+<script type="module">
 
-document.addEventListener("DOMContentLoaded", function () {
+    import * as maplibregl from
+        'https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.mjs';
 
-    // Default map center: Indore
-    const map = L.map("instituteMap").setView(
-        [22.7196, 75.8577],
-        12
+
+    // Map status element
+    const mapStatus = document.getElementById('mapStatus');
+
+
+    // Read location data from Django
+    const points = JSON.parse(
+        document.getElementById('map-points-data').textContent
     );
 
 
-    // OpenStreetMap tile layer
-    L.tileLayer(
-        "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-        {
-            maxZoom: 19,
+    // Initialize OpenFreeMap
+    const map = new maplibregl.Map({
 
-            attribution:
-                '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        }
-    ).addTo(map);
+        container: 'instituteMap',
 
+        style: 'https://tiles.openfreemap.org/styles/liberty',
 
-    // Get map data from Django
-    const dataElement = document.getElementById("map-points-data");
+        // Indore: longitude, latitude
+        center: [75.8577, 22.7196],
 
-    const locations = JSON.parse(dataElement.textContent);
+        zoom: 11,
 
-    const markers = [];
-
-
-    // Create markers
-    locations.forEach(function (location) {
-
-        const latitude = Number(location.latitude);
-        const longitude = Number(location.longitude);
-
-        if (
-            !Number.isFinite(latitude) ||
-            !Number.isFinite(longitude) ||
-            latitude < -90 ||
-            latitude > 90 ||
-            longitude < -180 ||
-            longitude > 180
-        ) {
-            return;
-        }
-
-
-        const marker = L.marker([
-            latitude,
-            longitude
-        ]).addTo(map);
-
-
-        // Safely build popup
-        const popup = document.createElement("div");
-
-        const title = document.createElement("strong");
-        title.textContent = location.name || "Coaching Institute";
-
-        const branch = document.createElement("p");
-        branch.textContent = location.branch || "";
-
-        const city = document.createElement("p");
-        city.textContent = location.city || "";
-
-        const address = document.createElement("p");
-        address.textContent = location.address || "";
-
-        popup.appendChild(title);
-        popup.appendChild(branch);
-        popup.appendChild(city);
-        popup.appendChild(address);
-
-
-        if (location.detail_url) {
-
-            const link = document.createElement("a");
-
-            link.href = location.detail_url;
-            link.textContent = "View Institute";
-            link.className = "btn btn-sm btn-primary";
-
-            popup.appendChild(link);
-
-        }
-
-
-        marker.bindPopup(popup);
-
-        markers.push(marker);
+        attributionControl: true
 
     });
 
 
-    // Automatically zoom to available markers
-    if (markers.length > 0) {
+    // Navigation controls
+    map.addControl(
+        new maplibregl.NavigationControl(),
+        'top-right'
+    );
 
-        const markerGroup = L.featureGroup(markers);
 
-        map.fitBounds(markerGroup.getBounds(), {
-            padding: [40, 40],
-            maxZoom: 15
+    // Map load event
+    map.on('load', function () {
+
+        console.log('OpenFreeMap loaded successfully.');
+
+        const bounds = new maplibregl.LngLatBounds();
+
+        let markerCount = 0;
+
+
+        // Create institute markers
+        points.forEach(function (point) {
+
+            const latitude = Number(point.latitude);
+
+            const longitude = Number(point.longitude);
+
+
+            // Validate coordinates
+            if (
+                !Number.isFinite(latitude) ||
+                !Number.isFinite(longitude) ||
+                latitude < -90 ||
+                latitude > 90 ||
+                longitude < -180 ||
+                longitude > 180
+            ) {
+                console.warn('Invalid coordinates:', point);
+                return;
+            }
+
+
+            // Popup content
+            const popupContent = document.createElement('div');
+
+            const heading = document.createElement('strong');
+
+            heading.textContent = point.name;
+
+
+            const branch = document.createElement('p');
+
+            branch.textContent =
+                (point.branch || '') + ', ' + (point.city || '');
+
+
+            const address = document.createElement('p');
+
+            address.textContent = point.address || '';
+
+
+            const link = document.createElement('a');
+
+            link.textContent = 'View Institute';
+
+            link.href = point.detail_url;
+
+
+            popupContent.appendChild(heading);
+
+            popupContent.appendChild(branch);
+
+            popupContent.appendChild(address);
+
+            popupContent.appendChild(link);
+
+
+            // Create marker
+            new maplibregl.Marker()
+
+                .setLngLat([longitude, latitude])
+
+                .setPopup(
+                    new maplibregl.Popup().setDOMContent(popupContent)
+                )
+
+                .addTo(map);
+
+
+            bounds.extend([longitude, latitude]);
+
+            markerCount++;
+
         });
 
-    }
 
-});
+        // Zoom to all markers
+        if (markerCount > 0) {
+
+            map.fitBounds(bounds, {
+
+                padding: 50,
+
+                maxZoom: 14
+
+            });
+
+            mapStatus.textContent =
+                markerCount + ' institute branch marker(s) displayed.';
+
+        } else {
+
+            mapStatus.textContent =
+                'Map loaded. No branch coordinates are available yet.';
+
+        }
+
+
+        console.log('Institute markers:', markerCount);
+
+    });
+
+
+    // Map error handling
+    map.on('error', function (event) {
+
+        console.error('Map error:', event.error);
+
+        mapStatus.textContent =
+            'There was a problem loading the map. Check the browser Console.';
+
+    });
 
 </script>
 
