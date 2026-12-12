@@ -203,7 +203,6 @@ def geocode_branch(request, branch_id):
     branch = get_object_or_404(Branch, pk=branch_id)
 
     address = ", ".join(filter(None, [
-        branch.address,
         branch.area,
         branch.city,
         branch.state,

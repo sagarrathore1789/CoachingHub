@@ -1,5 +1,6 @@
 
 from django.contrib import admin
+from .forms import LocationAdminForm
 from .models import (
     Category,
     Course,
@@ -147,8 +148,13 @@ class ContactAdmin(admin.ModelAdmin):
 
 
 # LOCATION ADMIN
+
 @admin.register(Location)
 class LocationAdmin(admin.ModelAdmin):
+
+    form = LocationAdminForm
+    change_form_template = "admin/institutes/location/change_form.html"
+
     list_display = (
         'id',
         'branch',
@@ -158,3 +164,24 @@ class LocationAdmin(admin.ModelAdmin):
     )
 
     autocomplete_fields = ['branch']
+
+    readonly_fields = ('get_coordinates_help',)
+
+    fields = (
+        'branch',
+        'get_coordinates_help',
+        'latitude',
+        'longitude',
+        'is_verified',
+    )
+
+    @admin.display(description="Automatic Coordinate Lookup")
+    def get_coordinates_help(self, obj):
+        from django.utils.html import format_html
+
+        return format_html(
+    '<button type="button" class="button" '
+    'id="get-coordinates-btn">{}</button>'
+    '<p id="coordinate-result" style="margin-top:10px;"></p>',
+    "Get Coordinates"
+)

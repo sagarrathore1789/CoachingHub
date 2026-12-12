@@ -1,0 +1,64 @@
+
+{% extends "admin/change_form.html" %}
+
+{% block after_field_sets %}
+    {{ block.super }}
+
+    <div id="coordinate-lookup"
+         data-url="{% url 'geocode_branch' 0 %}">
+    </div>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const button = document.getElementById("get-coordinates-btn");
+        const branchField = document.getElementById("id_branch");
+        const latitudeField = document.getElementById("id_latitude");
+        const longitudeField = document.getElementById("id_longitude");
+        const result = document.getElementById("coordinate-result");
+
+        if (!button) return;
+
+        button.addEventListener("click", async function () {
+
+            const branchId = branchField.value;
+
+            if (!branchId) {
+                result.textContent = "Please select a branch first.";
+                return;
+            }
+
+            const urlTemplate = document
+                .getElementById("coordinate-lookup")
+                .dataset.url;
+
+            const url = urlTemplate.replace(/0\/$/, branchId + "/");
+
+            button.disabled = true;
+            result.textContent = "Searching for coordinates...";
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Lookup failed.");
+                }
+
+                latitudeField.value = data.latitude;
+                longitudeField.value = data.longitude;
+
+                result.textContent =
+                    "Found: " + data.display_name +
+                    " — Review the coordinates, then click Save.";
+
+            } catch (error) {
+                result.textContent = error.message;
+            }
+
+            button.disabled = false;
+        });
+    });
+    </script>
+
+{% endblock %}
