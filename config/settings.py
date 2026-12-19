@@ -4,13 +4,21 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Security
+# ==================================================
+# SECURITY
+# ==================================================
+
 SECRET_KEY = 'django-insecure-change-this-development-key'
+
 DEBUG = True
+
 ALLOWED_HOSTS = []
 
 
-# Applications
+# ==================================================
+# APPLICATIONS
+# ==================================================
+
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -18,14 +26,28 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+
+    # Custom Applications
     'institutes',
     'accounts',
 ]
+
+
+# ==================================================
+# AUTHENTICATION
+# ==================================================
+
 LOGIN_URL = 'login'
+
 LOGIN_REDIRECT_URL = 'home'
+
 LOGOUT_REDIRECT_URL = 'home'
 
-# Middleware
+
+# ==================================================
+# MIDDLEWARE
+# ==================================================
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -37,15 +59,27 @@ MIDDLEWARE = [
 ]
 
 
+# ==================================================
+# URL CONFIGURATION
+# ==================================================
+
 ROOT_URLCONF = 'config.urls'
 
 
-# Templates
+# ==================================================
+# TEMPLATES
+# ==================================================
+
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / 'templates'],
+
+        'DIRS': [
+            BASE_DIR / 'templates',
+        ],
+
         'APP_DIRS': True,
+
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.debug',
@@ -58,10 +92,17 @@ TEMPLATES = [
 ]
 
 
+# ==================================================
+# WSGI
+# ==================================================
+
 WSGI_APPLICATION = 'config.wsgi.application'
 
 
-# Database - SQLite
+# ==================================================
+# DATABASE - SQLITE
+# ==================================================
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
@@ -70,7 +111,10 @@ DATABASES = {
 }
 
 
-# Password validation
+# ==================================================
+# PASSWORD VALIDATION
+# ==================================================
+
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
@@ -87,25 +131,41 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
-# Internationalization
+# ==================================================
+# INTERNATIONALIZATION
+# ==================================================
+
 LANGUAGE_CODE = 'en-us'
+
 TIME_ZONE = 'Asia/Kolkata'
+
 USE_I18N = True
+
 USE_TZ = True
 
 
-# Static files
-STATIC_URL = 'static/'
+# ==================================================
+# STATIC FILES (CSS, JAVASCRIPT, IMAGES)
+# ==================================================
+
+STATIC_URL = '/static/'
 
 STATICFILES_DIRS = [
     BASE_DIR / 'static',
 ]
 
 
-# Media files
+# ==================================================
+# MEDIA FILES
+# ==================================================
+
 MEDIA_URL = 'media/'
+
 MEDIA_ROOT = BASE_DIR / 'media'
 
 
-# Default primary key
+# ==================================================
+# DEFAULT PRIMARY KEY
+# ==================================================
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

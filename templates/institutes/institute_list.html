@@ -1,551 +1,123 @@
 
-{% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends 'base.html' %}
 
-    <title>Institutes | CoachingHub</title>
+{% block title %}Explore Institutes | CoachingHub{% endblock %}
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
+{% block content %}
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f8f9fa;
-            color: #212529;
-        }
+<section class="page-header">
+    <div class="container">
+        <span class="section-label">DISCOVER YOUR OPTIONS</span>
+        <h1>Explore <span>Institutes</span></h1>
+        <p>Find coaching institutes and explore available learning options.</p>
+    </div>
+</section>
 
-        .navbar {
-            background: #ffffff;
-        }
-
-        .navbar-brand {
-            font-size: 25px;
-            font-weight: bold;
-            color: #0d6efd;
-        }
-
-        .hero {
-            background: linear-gradient(120deg, #0d6efd, #084298);
-            color: white;
-            padding: 75px 20px;
-            text-align: center;
-        }
-
-        .hero h1 {
-            font-size: 42px;
-            font-weight: bold;
-        }
-
-        .hero p {
-            font-size: 18px;
-            margin-top: 15px;
-        }
-
-        .search-box {
-            max-width: 750px;
-            margin: 30px auto 0;
-        }
-
-        .section-title {
-            font-weight: bold;
-            margin-bottom: 15px;
-        }
-
-        .institute-card {
-            border: none;
-            border-radius: 12px;
-            transition: 0.3s;
-            overflow: hidden;
-        }
-
-        .institute-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
-        }
-
-        .category-badge {
-            background: #e7f1ff;
-            color: #0d6efd;
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-        }
-
-        .branch-info {
-            background: #f1f5f9;
-            padding: 12px;
-            border-radius: 8px;
-        }
-
-        .footer {
-            background: #17202a;
-            color: white;
-            padding: 30px 0;
-            margin-top: 50px;
-        }
-
-        .empty-message {
-            padding: 50px 15px;
-        }
-
-        .navbar-user-form {
-            display: inline-block;
-            margin: 0;
-        }
-
-        @media (max-width: 576px) {
-            .hero h1 {
-                font-size: 30px;
-            }
-
-            .hero {
-                padding: 60px 15px;
-            }
-
-            .navbar-user-form {
-                margin: 5px 0;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-<!-- NAVBAR -->
-<nav class="navbar navbar-expand-lg shadow-sm">
+<section class="home-section" id="explore">
     <div class="container">
 
-        <a class="navbar-brand" href="{% url 'home' %}">
-            CoachingHub
-        </a>
+        <form method="GET" class="filter-box">
 
-        <button class="navbar-toggler"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#mainNavbar"
-                aria-controls="mainNavbar"
-                aria-expanded="false"
-                aria-label="Toggle navigation">
+            <div class="row g-3">
 
-            <span class="navbar-toggler-icon"></span>
-        </button>
+                <div class="col-lg-4">
+                    <label>Search</label>
+                    <input type="text" name="q" class="form-control"
+                           value="{{ request.GET.q|default:'' }}"
+                           placeholder="Institute or course name">
+                </div>
 
-        <div class="collapse navbar-collapse" id="mainNavbar">
+                <div class="col-lg-2">
+                    <label>City</label>
+                    <input type="text" name="city" class="form-control"
+                           value="{{ request.GET.city|default:'' }}"
+                           placeholder="City">
+                </div>
 
-            <ul class="navbar-nav ms-auto align-items-lg-center">
+                <div class="col-lg-2">
+                    <label>State</label>
+                    <input type="text" name="state" class="form-control"
+                           value="{{ request.GET.state|default:'' }}"
+                           placeholder="State">
+                </div>
 
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'home' %}">
-                        Home
-                    </a>
-                </li>
+                <div class="col-lg-2">
+                    <label>Category</label>
+                    <select name="category" class="form-select">
+                        <option value="">All Categories</option>
+                        {% for category in categories %}
+                        <option value="{{ category.pk }}"
+                            {% if request.GET.category == category.pk|stringformat:"s" %}selected{% endif %}>
+                            {{ category.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
 
-                <li class="nav-item">
-                    <a class="nav-link active"
-                       href="{% url 'institute_list' %}">
-                        Institutes
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="#about">
-                        About
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="#contact">
-                        Contact
-                    </a>
-                </li>
-
-                {% if user.is_authenticated %}
-
-                    <li class="nav-item">
-                        <span class="nav-link">
-                            Hi, {{ user.username }}
-                        </span>
-                    </li>
-
-                    <li class="nav-item">
-                        <form method="POST"
-                              action="{% url 'logout' %}"
-                              class="navbar-user-form">
-
-                            {% csrf_token %}
-
-                            <button type="submit"
-                                    class="btn btn-danger btn-sm ms-lg-2">
-                                Logout
-                            </button>
-
-                        </form>
-                    </li>
-
-                {% else %}
-
-                    <li class="nav-item">
-                        <a class="nav-link"
-                           href="{% url 'login' %}">
-                            Login
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="btn btn-primary btn-sm ms-lg-2"
-                           href="{% url 'register' %}">
-                            Register
-                        </a>
-                    </li>
-
-                {% endif %}
-
-                <li class="nav-item">
-                    <a class="nav-link" href="/admin/">
-                        Admin
-                    </a>
-                </li>
-
-            </ul>
-
-        </div>
-    </div>
-</nav>
-
-
-<!-- DJANGO MESSAGES -->
-{% if messages %}
-    <div class="container mt-3">
-
-        {% for message in messages %}
-
-            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
-                 role="alert">
-
-                {{ message }}
-
-                <button type="button"
-                        class="btn-close"
-                        data-bs-dismiss="alert"
-                        aria-label="Close">
-                </button>
+                <div class="col-lg-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary-custom w-100">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                </div>
 
             </div>
 
-        {% endfor %}
+            <div class="mt-3">
+                <a href="{% url 'institute_list' %}" class="reset-link">Clear Filters</a>
+            </div>
 
-    </div>
-{% endif %}
-
-
-<!-- HERO SECTION -->
-<section class="hero">
-
-    <div class="container">
-
-        <h1>Find the Right Coaching Institute</h1>
-
-        <p>
-            Discover coaching institutes, courses and branches
-            across India.
-        </p>
-
-        <!-- SEARCH FORM -->
-        <div class="search-box">
-
-            <form method="get"
-                  action="{% url 'institute_list' %}">
-
-                <div class="input-group input-group-lg">
-
-                    <input type="text"
-                           class="form-control"
-                           name="q"
-                           value="{{ query|default:'' }}"
-                           placeholder="Search by institute, city, state or course..."
-                           aria-label="Search institutes">
-
-                    <button class="btn btn-warning" type="submit">
-                        Search
-                    </button>
-
-                </div>
-
-            </form>
-
-            {% if query %}
-                <div class="mt-3">
-
-                    <a href="{% url 'institute_list' %}"
-                       class="btn btn-outline-light btn-sm">
-                        Clear Search
-                    </a>
-
-                </div>
-            {% endif %}
-
-        </div>
-
-    </div>
-
-</section>
+        </form>
 
 
-<!-- INSTITUTE SECTION -->
-<section class="container py-5" id="institutes">
+        <div class="row g-4 mt-3">
 
-    <div class="text-center mb-4">
+            {% for institute in institutes %}
 
-        <h2 class="section-title">
+            <div class="col-lg-4 col-md-6">
+                <div class="institute-card">
 
-            {% if query %}
-                Search Results for "{{ query }}"
-            {% else %}
-                Popular Coaching Institutes
-            {% endif %}
-
-        </h2>
-
-        <p class="text-muted">
-
-            {% if query %}
-                Institutes matching your search.
-            {% else %}
-                Explore coaching institutes and their available branches.
-            {% endif %}
-
-        </p>
-
-    </div>
-
-
-    <div class="row">
-
-        {% for institute in institutes %}
-
-            <div class="col-lg-4 col-md-6 mb-4">
-
-                <div class="card institute-card h-100 shadow-sm">
-
-                    <div class="card-body p-4">
-
-                        <!-- INSTITUTE NAME -->
-                        <h5 class="card-title fw-bold">
-
-                            <a href="{% url 'institute_detail' institute.pk %}"
-                               class="text-decoration-none text-dark">
-
-                                {{ institute.name }}
-
-                            </a>
-
-                        </h5>
-
-
-                        <!-- CATEGORY -->
-                        <div class="mb-3">
-
-                            {% if institute.category %}
-
-                                <span class="category-badge">
-                                    {{ institute.category.name }}
-                                </span>
-
-                            {% else %}
-
-                                <span class="category-badge">
-                                    Category not added
-                                </span>
-
-                            {% endif %}
-
+                    <div class="institute-card-top">
+                        <div class="institute-icon">
+                            <i class="bi bi-building"></i>
                         </div>
-
-
-                        <!-- DESCRIPTION -->
-                        <p class="text-muted">
-
-                            {{ institute.description|default:"Description not available."|truncatewords:25 }}
-
-                        </p>
-
-
-                        <!-- ESTABLISHED YEAR -->
-                        {% if institute.established_year %}
-
-                            <p class="small mb-2">
-
-                                <strong>Established:</strong>
-                                {{ institute.established_year }}
-
-                            </p>
-
-                        {% endif %}
-
-
-                        <hr>
-
-
-                        <!-- BRANCH INFORMATION -->
-                        <h6 class="fw-bold mb-3">
-                            Available Branches
-                        </h6>
-
-                        {% for branch in institute.branches.all %}
-
-                            {% if branch.is_active %}
-
-                                <div class="branch-info mb-2">
-
-                                    <strong>
-                                        {{ branch.branch_name|default:branch.city }}
-                                    </strong>
-
-                                    <p class="mb-0 small text-muted">
-                                        {{ branch.city }}, {{ branch.state }}
-                                    </p>
-
-                                    {% if branch.area %}
-
-                                        <p class="mb-0 small text-muted">
-                                            Area: {{ branch.area }}
-                                        </p>
-
-                                    {% endif %}
-
-                                </div>
-
-                            {% endif %}
-
-                        {% empty %}
-
-                            <p class="text-muted small">
-                                No branches available.
-                            </p>
-
-                        {% endfor %}
-
-
-                        <!-- VERIFICATION STATUS -->
-                        <div class="mt-3">
-
-                            {% if institute.is_verified %}
-
-                                <span class="badge bg-success">
-                                    Verified
-                                </span>
-
-                            {% else %}
-
-                                <span class="badge bg-secondary">
-                                    Not Verified
-                                </span>
-
-                            {% endif %}
-
-                        </div>
-
-
-                        <!-- VIEW DETAILS -->
-                        <div class="mt-3">
-
-                            <a href="{% url 'institute_detail' institute.pk %}"
-                               class="btn btn-outline-primary btn-sm">
-
-                                View Details
-
-                            </a>
-
-                        </div>
-
+                        <span class="institute-status">Active</span>
                     </div>
 
+                    {% if institute.category %}
+                    <span class="institute-category">{{ institute.category.name }}</span>
+                    {% endif %}
+
+                    <h3>{{ institute.name }}</h3>
+
+                    <p>
+                        {{ institute.description|default:"Explore this institute and its available branches."|truncatewords:25 }}
+                    </p>
+
+                    <a href="{% url 'institute_detail' institute.pk %}" class="institute-link">
+                        View Details <i class="bi bi-arrow-right"></i>
+                    </a>
+
                 </div>
-
             </div>
 
-        {% empty %}
+            {% empty %}
 
-            <!-- NO RESULTS -->
-            <div class="col-12 text-center empty-message">
-
-                <h4>No Institutes Found</h4>
-
-                <p class="text-muted">
-                    We couldn't find any institute matching
-                    "{{ query }}".
-                </p>
-
-                <a href="{% url 'institute_list' %}"
-                   class="btn btn-primary">
-
-                    View All Institutes
-
-                </a>
-
+            <div class="col-12">
+                <div class="empty-state">
+                    <i class="bi bi-search"></i>
+                    <h4>No Institutes Found</h4>
+                    <p>Try changing your search or filters.</p>
+                    <a href="{% url 'institute_list' %}" class="btn btn-primary-custom">
+                        Clear Filters
+                    </a>
+                </div>
             </div>
 
-        {% endfor %}
+            {% endfor %}
+
+        </div>
 
     </div>
-
 </section>
 
-
-<!-- ABOUT SECTION -->
-<section class="bg-white py-5" id="about">
-
-    <div class="container text-center">
-
-        <h2 class="section-title">
-            About CoachingHub
-        </h2>
-
-        <p class="text-muted mx-auto"
-           style="max-width: 750px;">
-
-            CoachingHub is a directory platform designed to help
-            students discover coaching institutes across India.
-
-            Students can explore institutes, compare available
-            courses and find branch information in one place.
-
-        </p>
-
-    </div>
-
-</section>
-
-
-<!-- FOOTER -->
-<footer class="footer" id="contact">
-
-    <div class="container text-center">
-
-        <h4 class="fw-bold">
-            CoachingHub
-        </h4>
-
-        <p class="mb-2">
-            Find the right institute for your future.
-        </p>
-
-        <p class="small text-secondary mb-0">
-            © 2026 CoachingHub. All Rights Reserved.
-        </p>
-
-    </div>
-
-</footer>
-
-
-<!-- BOOTSTRAP JAVASCRIPT -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
-</script>
-
-</body>
-</html>
+{% endblock %}

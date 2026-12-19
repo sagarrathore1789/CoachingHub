@@ -1,44 +1,64 @@
-
 {% extends 'base.html' %}
 
+{% block title %}Create Account | CoachingHub{% endblock %}
+
 {% block content %}
+<section class="auth-section">
+    <div class="auth-card register-card">
 
-<div class="auth-wrapper">
-    <div class="auth-card">
-
-        <div class="text-center mb-4">
-            <h2>Create Your Account</h2>
-            <p>Join CoachingHub today</p>
+        <div class="auth-icon">
+            <i class="bi bi-person-plus-fill"></i>
         </div>
 
-        {% if messages %}
-            {% for message in messages %}
-                <div class="alert alert-info">
-                    {{ message }}
-                </div>
-            {% endfor %}
-        {% endif %}
+        <h2>Create Account</h2>
+        <p class="auth-subtitle">
+            Join CoachingHub and explore coaching institutes.
+        </p>
 
         <form method="POST">
             {% csrf_token %}
 
-            {{ form.as_p }}
+            {% for field in form %}
+                <div class="mb-3">
 
-            <button type="submit" class="auth-btn">
-                Register
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small class="help-text">
+                            {{ field.help_text|safe }}
+                        </small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <small class="error-text">
+                            {{ error }}
+                        </small>
+                    {% endfor %}
+
+                </div>
+            {% endfor %}
+
+            {% if form.non_field_errors %}
+                <div class="error-text mb-3">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <button type="submit" class="btn btn-primary-custom w-100">
+                Create Account
+                <i class="bi bi-arrow-right"></i>
             </button>
         </form>
 
-        <p class="auth-footer">
+        <p class="auth-bottom">
             Already have an account?
             <a href="{% url 'login' %}">Login here</a>
         </p>
 
-        <div class="text-center">
-            <a href="{% url 'home' %}">Back to Home</a>
-        </div>
-
     </div>
-</div>
-
+</section>
 {% endblock %}

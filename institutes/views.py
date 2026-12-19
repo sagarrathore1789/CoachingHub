@@ -13,11 +13,48 @@ from .models import (
     Location,
 )
 
-
 def home(request):
-    return redirect('institute_list')
 
+    institutes = (
+        Institute.objects
+        .filter(is_active=True)
+        .select_related('category')
+        .prefetch_related('branches__location')
+    )
 
+    branch_locations = []
+
+    for institute in institutes:
+
+        for branch in institute.branches.all():
+
+            if not branch.is_active:
+                continue
+
+            location = getattr(branch, 'location', None)
+
+            if location and location.latitude is not None and location.longitude is not None:
+
+                branch_locations.append({
+                    'institute': institute.name,
+                    'branch': branch.branch_name or branch.city,
+                    'city': branch.city,
+                    'latitude': float(location.latitude),
+                    'longitude': float(location.longitude),
+                    'url': reverse(
+                        'institute_detail',
+                        args=[institute.pk]
+                    )
+                })
+
+    return render(
+        request,
+        'institutes/home.html',
+        {
+            'institutes': institutes,
+            'branch_locations': branch_locations,
+        }
+    )
 def institute_list(request):
 
     query = request.GET.get('q', '').strip()
