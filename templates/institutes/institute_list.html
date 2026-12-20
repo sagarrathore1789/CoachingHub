@@ -5,6 +5,7 @@
 
 {% block content %}
 
+<!-- PAGE HEADER -->
 <section class="page-header">
     <div class="container">
         <span class="section-label">DISCOVER YOUR OPTIONS</span>
@@ -13,109 +14,326 @@
     </div>
 </section>
 
-<section class="home-section" id="explore">
+
+<!-- FILTER SECTION -->
+<section class="institute-list-section">
     <div class="container">
 
-        <form method="GET" class="filter-box">
+        <div class="filter-box">
 
-            <div class="row g-3">
+            <form method="GET" action="{% url 'institute_list' %}">
 
-                <div class="col-lg-4">
-                    <label>Search</label>
-                    <input type="text" name="q" class="form-control"
-                           value="{{ request.GET.q|default:'' }}"
-                           placeholder="Institute or course name">
+                <div class="row g-3">
+
+                    <!-- Search -->
+                    <div class="col-lg-4 col-md-6">
+                        <label class="form-label">Search Institute</label>
+                        <input
+                            type="text"
+                            name="q"
+                            class="form-control"
+                            placeholder="Institute, city or course..."
+                            value="{{ query }}"
+                        >
+                    </div>
+
+                    <!-- City -->
+                    <div class="col-lg-2 col-md-6">
+                        <label class="form-label">City</label>
+                        <select name="city" class="form-select">
+                            <option value="">All Cities</option>
+
+                            {% for item in cities %}
+                                <option value="{{ item }}"
+                                    {% if selected_city == item %}selected{% endif %}>
+                                    {{ item }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- State -->
+                    <div class="col-lg-2 col-md-6">
+                        <label class="form-label">State</label>
+                        <select name="state" class="form-select">
+                            <option value="">All States</option>
+
+                            {% for item in states %}
+                                <option value="{{ item }}"
+                                    {% if selected_state == item %}selected{% endif %}>
+                                    {{ item }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Category -->
+                    <div class="col-lg-2 col-md-6">
+                        <label class="form-label">Category</label>
+                        <select name="category" class="form-select">
+                            <option value="">All Categories</option>
+
+                            {% for item in categories %}
+                                <option value="{{ item.id }}"
+                                    {% if selected_category == item.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ item.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Course -->
+                    <div class="col-lg-2 col-md-6">
+                        <label class="form-label">Course</label>
+                        <select name="course" class="form-select">
+                            <option value="">All Courses</option>
+
+                            {% for item in courses %}
+                                <option value="{{ item.id }}"
+                                    {% if selected_course == item.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ item.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Minimum Fee -->
+                    <div class="col-lg-3 col-md-6">
+                        <label class="form-label">Minimum Fees (₹)</label>
+                        <input
+                            type="number"
+                            name="min_fee"
+                            class="form-control"
+                            placeholder="Minimum fees"
+                            value="{{ min_fee }}"
+                            min="0"
+                        >
+                    </div>
+
+                    <!-- Maximum Fee -->
+                    <div class="col-lg-3 col-md-6">
+                        <label class="form-label">Maximum Fees (₹)</label>
+                        <input
+                            type="number"
+                            name="max_fee"
+                            class="form-control"
+                            placeholder="Maximum fees"
+                            value="{{ max_fee }}"
+                            min="0"
+                        >
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="col-lg-6 d-flex align-items-end gap-2">
+
+                        <button type="submit" class="btn btn-primary-custom">
+                            <i class="bi bi-search"></i>
+                            Search
+                        </button>
+
+                        <a href="{% url 'institute_list' %}"
+                           class="btn btn-outline-custom">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                            Clear Filters
+                        </a>
+
+                    </div>
+
                 </div>
 
-                <div class="col-lg-2">
-                    <label>City</label>
-                    <input type="text" name="city" class="form-control"
-                           value="{{ request.GET.city|default:'' }}"
-                           placeholder="City">
-                </div>
+            </form>
 
-                <div class="col-lg-2">
-                    <label>State</label>
-                    <input type="text" name="state" class="form-control"
-                           value="{{ request.GET.state|default:'' }}"
-                           placeholder="State">
-                </div>
-
-                <div class="col-lg-2">
-                    <label>Category</label>
-                    <select name="category" class="form-select">
-                        <option value="">All Categories</option>
-                        {% for category in categories %}
-                        <option value="{{ category.pk }}"
-                            {% if request.GET.category == category.pk|stringformat:"s" %}selected{% endif %}>
-                            {{ category.name }}
-                        </option>
-                        {% endfor %}
-                    </select>
-                </div>
-
-                <div class="col-lg-2 d-flex align-items-end">
-                    <button type="submit" class="btn btn-primary-custom w-100">
-                        <i class="bi bi-search"></i> Search
-                    </button>
-                </div>
-
-            </div>
-
-            <div class="mt-3">
-                <a href="{% url 'institute_list' %}" class="reset-link">Clear Filters</a>
-            </div>
-
-        </form>
+        </div>
 
 
+        <!-- INSTITUTE CARDS -->
         <div class="row g-4 mt-3">
 
             {% for institute in institutes %}
 
-            <div class="col-lg-4 col-md-6">
-                <div class="institute-card">
+                <div class="col-lg-4 col-md-6">
 
-                    <div class="institute-card-top">
-                        <div class="institute-icon">
-                            <i class="bi bi-building"></i>
+                    <div class="institute-card h-100">
+
+                        <!-- Card Top -->
+                        <div class="institute-card-top">
+
+                            <div class="institute-icon">
+
+                                {% if institute.logo %}
+                                    <img
+                                        src="{{ institute.logo.url }}"
+                                        alt="{{ institute.name }} Logo"
+                                        class="institute-logo"
+                                    >
+                                {% else %}
+                                    <i class="bi bi-building"></i>
+                                {% endif %}
+
+                            </div>
+
+                            <span class="institute-status">
+                                Active
+                            </span>
+
                         </div>
-                        <span class="institute-status">Active</span>
+
+
+                        <!-- Category -->
+                        {% if institute.category %}
+                            <span class="institute-category">
+                                {{ institute.category.name }}
+                            </span>
+                        {% endif %}
+
+
+                        <!-- Institute Name -->
+                        <h3>{{ institute.name }}</h3>
+
+
+                        <!-- Description -->
+                        <p>
+                            {{ institute.description|default:"Explore courses and learning opportunities at this institute."|truncatewords:20 }}
+                        </p>
+
+
+                        <!-- COURSES AND FEES -->
+                        {% if institute.course_fee_items %}
+
+                            <div class="course-fee-list">
+
+                                <h6>
+                                    <i class="bi bi-book"></i>
+                                    Courses & Fees
+                                </h6>
+
+                                {% for item in institute.course_fee_items %}
+
+                                    <div class="course-fee-item">
+
+                                        <span>
+                                            {{ item.course.name }}
+                                        </span>
+
+                                        {% if item.fees %}
+                                            <strong>
+                                                ₹{{ item.fees|floatformat:0 }}
+                                            </strong>
+                                        {% else %}
+                                            <span class="fee-contact">
+                                                Contact for fees
+                                            </span>
+                                        {% endif %}
+
+                                    </div>
+
+                                {% endfor %}
+
+                            </div>
+
+                        {% endif %}
+
+
+                        <!-- View Details -->
+                        <a href="{% url 'institute_detail' institute.pk %}"
+                           class="institute-link">
+
+                            View Details
+                            <i class="bi bi-arrow-right"></i>
+
+                        </a>
+
                     </div>
 
-                    {% if institute.category %}
-                    <span class="institute-category">{{ institute.category.name }}</span>
-                    {% endif %}
-
-                    <h3>{{ institute.name }}</h3>
-
-                    <p>
-                        {{ institute.description|default:"Explore this institute and its available branches."|truncatewords:25 }}
-                    </p>
-
-                    <a href="{% url 'institute_detail' institute.pk %}" class="institute-link">
-                        View Details <i class="bi bi-arrow-right"></i>
-                    </a>
-
                 </div>
-            </div>
 
             {% empty %}
 
-            <div class="col-12">
-                <div class="empty-state">
-                    <i class="bi bi-search"></i>
-                    <h4>No Institutes Found</h4>
-                    <p>Try changing your search or filters.</p>
-                    <a href="{% url 'institute_list' %}" class="btn btn-primary-custom">
-                        Clear Filters
-                    </a>
+                <!-- EMPTY STATE -->
+                <div class="col-12">
+
+                    <div class="empty-state">
+
+                        <i class="bi bi-search"></i>
+
+                        <h3>No Institutes Found</h3>
+
+                        <p>
+                            No institutes match your search.
+                            Try changing your filters.
+                        </p>
+
+                        <a href="{% url 'institute_list' %}"
+                           class="btn btn-primary-custom">
+                            View All Institutes
+                        </a>
+
+                    </div>
+
                 </div>
-            </div>
 
             {% endfor %}
 
         </div>
+
+
+        <!-- PAGINATION -->
+        {% if institutes.has_other_pages %}
+
+            <div class="pagination-wrapper mt-5">
+
+                <nav aria-label="Institute pagination">
+
+                    <ul class="pagination justify-content-center">
+
+                        {% if institutes.has_previous %}
+
+                            <li class="page-item">
+
+                                <a class="page-link"
+                                   href="?q={{ query|urlencode }}&city={{ selected_city|urlencode }}&state={{ selected_state|urlencode }}&category={{ selected_category }}&course={{ selected_course }}&min_fee={{ min_fee }}&max_fee={{ max_fee }}&page={{ institutes.previous_page_number }}">
+
+                                    Previous
+
+                                </a>
+
+                            </li>
+
+                        {% endif %}
+
+
+                        <li class="page-item active">
+
+                            <span class="page-link">
+                                Page {{ institutes.number }}
+                                of {{ institutes.paginator.num_pages }}
+                            </span>
+
+                        </li>
+
+
+                        {% if institutes.has_next %}
+
+                            <li class="page-item">
+
+                                <a class="page-link"
+                                   href="?q={{ query|urlencode }}&city={{ selected_city|urlencode }}&state={{ selected_state|urlencode }}&category={{ selected_category }}&course={{ selected_course }}&min_fee={{ min_fee }}&max_fee={{ max_fee }}&page={{ institutes.next_page_number }}">
+
+                                    Next
+
+                                </a>
+
+                            </li>
+
+                        {% endif %}
+
+                    </ul>
+
+                </nav>
+
+            </div>
+
+        {% endif %}
 
     </div>
 </section>

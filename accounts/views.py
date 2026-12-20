@@ -4,7 +4,7 @@ from django.contrib.auth import login, logout, authenticate
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 
-from .forms import RegisterForm
+from .forms import RegisterForm,ProfileUpdateForm
 
 
 # USER REGISTRATION
@@ -92,3 +92,45 @@ def logout_view(request):
         return redirect('home')
 
     return redirect('home')
+# USER DASHBOARD
+@login_required
+def dashboard_view(request):
+
+    return render(
+        request,
+        'accounts/dashboard.html'
+    )
+
+# USER DASHBOARD
+@login_required
+def dashboard_view(request):
+
+    if request.method == 'POST':
+
+        form = ProfileUpdateForm(
+            request.POST,
+            instance=request.user
+        )
+
+        if form.is_valid():
+
+            form.save()
+
+            messages.success(
+                request,
+                'Your profile has been updated successfully!'
+            )
+
+            return redirect('dashboard')
+
+    else:
+
+        form = ProfileUpdateForm(
+            instance=request.user
+        )
+
+    return render(
+        request,
+        'accounts/dashboard.html',
+        {'form': form}
+    )

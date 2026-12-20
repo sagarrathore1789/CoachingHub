@@ -1,0 +1,106 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Dashboard | CoachingHub{% endblock %}
+
+{% block content %}
+
+<section class="page-header">
+    <div class="container">
+        <span class="section-label">MY ACCOUNT</span>
+        <h1>Welcome, {{ user.username }}!</h1>
+        <p>Manage your CoachingHub account.</p>
+    </div>
+</section>
+
+<section class="home-section">
+    <div class="container">
+
+        <div class="detail-card">
+
+            <div class="detail-heading">
+                <div class="institute-icon">
+                    <i class="bi bi-person-circle"></i>
+                </div>
+
+                <div>
+                    <h2>Account Information</h2>
+                    <p>Your registered account details.</p>
+                </div>
+            </div>
+
+            <hr>
+
+            <div class="row g-4 mt-2">
+
+                <div class="col-md-6">
+                    <div class="detail-info">
+                        <span>Username</span>
+                        <strong>{{ user.username }}</strong>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-info">
+                        <span>Email Address</span>
+                        <strong>{{ user.email|default:"Not provided" }}</strong>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-info">
+                        <span>First Name</span>
+                        <strong>{{ user.first_name|default:"Not provided" }}</strong>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-info">
+                        <span>Last Name</span>
+                        <strong>{{ user.last_name|default:"Not provided" }}</strong>
+                    </div>
+                </div>
+
+            </div>
+
+            <hr>
+            <h3 class="mb-3">Edit Profile</h3>
+
+<form method="POST">
+    {% csrf_token %}
+
+    {% for field in form %}
+        <div class="mb-3">
+
+            <label for="{{ field.id_for_label }}">
+                {{ field.label }}
+            </label>
+
+            {{ field }}
+
+            {% for error in field.errors %}
+                <small class="error-text">
+                    {{ error }}
+                </small>
+            {% endfor %}
+
+        </div>
+    {% endfor %}
+
+    <button type="submit" class="btn btn-primary-custom mt-3">
+        <i class="bi bi-save"></i> Save Changes
+    </button>
+</form>
+
+<hr>
+
+            <a href="{% url 'home' %}" class="btn btn-outline-custom mt-3">
+                <i class="bi bi-house"></i> Back to Home
+            </a>
+
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

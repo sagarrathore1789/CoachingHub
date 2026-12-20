@@ -1,0 +1,75 @@
+# PROJECT SYNOPSIS
+
+## Project Title
+**CoachingHub – Coaching Institute Directory & Management System**
+
+## 1. Introduction
+
+CoachingHub is a web-based platform developed to help students discover coaching institutes and explore their available courses, fees and branch locations.
+
+The system provides a centralized directory where users can search and filter coaching institutes based on different criteria, view institute details and find branch locations through an interactive map.
+
+It also provides an administrative interface for managing institute-related information.
+
+## 2. Problem Statement
+
+Students often face difficulties finding reliable information about coaching institutes, available courses, fee structures and branch locations.
+
+Information is scattered across different websites and platforms. CoachingHub aims to organize this information in one centralized platform.
+
+## 3. Objectives
+
+- Provide a centralized directory of coaching institutes.
+- Allow users to search and filter institutes.
+- Display institute details, logos and course information.
+- Display course-wise fee information.
+- Show branch locations using interactive maps.
+- Provide user registration and login functionality.
+- Allow administrators to manage institute information.
+
+## 4. Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Python | Backend programming |
+| Django | Web framework |
+| SQLite | Database |
+| HTML5 | Page structure |
+| CSS3 | Styling |
+| Bootstrap 5 | Responsive interface |
+| JavaScript | Interactive functionality |
+| MapLibre GL JS | Interactive maps |
+| OpenFreeMap | Map tiles and styles |
+| Git & GitHub | Version control |
+
+## 5. Main Modules
+
+1. **User Authentication:** Registration, login and logout.
+2. **Institute Management:** Manage institute information.
+3. **Course Management:** Manage courses and course fees.
+4. **Search and Filtering:** Search by institute, city, state, category and course.
+5. **Branch Management:** Maintain institute branch information.
+6. **Location Management:** Display branch locations on maps.
+7. **Admin Panel:** Manage records through Django administration.
+8. **User Dashboard:** Display user information and profile functionality.
+
+## 6. Expected Outcome
+
+CoachingHub provides a user-friendly platform where students can explore coaching institutes, compare available course information and find institute branches.
+
+It also provides administrators with a centralized system for managing institute records.
+
+## 7. Future Scope
+
+- Online admission enquiry.
+- Student reviews and ratings.
+- Institute-owner dashboard.
+- Advanced course comparison.
+- More institute listings across India.
+- Online deployment and public access.
+
+## 8. Conclusion
+
+CoachingHub aims to simplify the process of discovering coaching institutes by bringing institute details, courses, fees and branch locations together in one web-based platform.
+
+The project demonstrates the practical application of Python, Django, database management and frontend web technologies.

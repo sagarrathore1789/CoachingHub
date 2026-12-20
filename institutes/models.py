@@ -1,6 +1,7 @@
 
 from django.db import models
 
+
 class Category(models.Model):
     name = models.CharField(max_length=100, unique=True)
     description = models.TextField(blank=True)
@@ -19,15 +20,18 @@ class Course(models.Model):
 
 class Institute(models.Model):
     name = models.CharField(max_length=200)
+
     logo = models.ImageField(
         upload_to='institute_logos/',
         blank=True,
         null=True
     )
+
     established_year = models.PositiveIntegerField(
         blank=True,
         null=True
     )
+
     founder = models.CharField(max_length=150, blank=True)
     description = models.TextField(blank=True)
     website = models.URLField(blank=True)
@@ -62,9 +66,18 @@ class InstituteCourse(models.Model):
         Institute,
         on_delete=models.CASCADE
     )
+
     course = models.ForeignKey(
         Course,
         on_delete=models.CASCADE
+    )
+
+    fees = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        blank=True,
+        null=True,
+        help_text="Enter course fees in Indian Rupees (INR)"
     )
 
     class Meta:
@@ -117,11 +130,27 @@ class Contact(models.Model):
         max_length=20,
         choices=CONTACT_TYPES
     )
+
     value = models.CharField(max_length=200)
+
+    label = models.CharField(
+        max_length=100,
+        blank=True,
+        help_text="Example: Main Office, Admission Enquiry"
+    )
+
+    is_primary = models.BooleanField(default=False)
     is_verified = models.BooleanField(default=False)
 
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
     def __str__(self):
-        return f"{self.branch} - {self.contact_type}"
+        return (
+            f"{self.branch} - "
+            f"{self.get_contact_type_display()} - {self.value}"
+        )
+
 
 class Location(models.Model):
     branch = models.OneToOneField(
@@ -148,41 +177,3 @@ class Location(models.Model):
 
     def __str__(self):
         return f"Location - {self.branch}"
-
-class Contact(models.Model):
-
-    CONTACT_TYPES = [
-        ('PHONE', 'Phone'),
-        ('EMAIL', 'Email'),
-        ('WHATSAPP', 'WhatsApp'),
-    ]
-
-    branch = models.ForeignKey(
-        Branch,
-        on_delete=models.CASCADE,
-        related_name='contacts'
-    )
-
-    contact_type = models.CharField(
-        max_length=20,
-        choices=CONTACT_TYPES
-    )
-
-    value = models.CharField(max_length=200)
-
-    label = models.CharField(
-        max_length=100,
-        blank=True,
-        help_text="Example: Main Office, Admission Enquiry"
-    )
-
-    is_primary = models.BooleanField(default=False)
-
-    is_verified = models.BooleanField(default=False)
-
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    updated_at = models.DateTimeField(auto_now=True)
-
-    def __str__(self):
-        return f"{self.branch} - {self.get_contact_type_display()} - {self.value}"

@@ -1,18 +1,19 @@
 
 from django.shortcuts import render, get_object_or_404, redirect
-from django.db.models import Q
+from django.db.models import Q,Prefetch
 from django.urls import reverse
 import requests
 from django.http import JsonResponse
+from django.core.paginator import Paginator
 
 from .models import (
     Institute,
     Category,
     Course,
+    InstituteCourse,
     Branch,
     Location,
 )
-
 def home(request):
 
     institutes = (
@@ -55,6 +56,9 @@ def home(request):
             'branch_locations': branch_locations,
         }
     )
+
+
+
 def institute_list(request):
 
     query = request.GET.get('q', '').strip()
@@ -62,17 +66,24 @@ def institute_list(request):
     state = request.GET.get('state', '').strip()
     category_id = request.GET.get('category', '').strip()
     course_id = request.GET.get('course', '').strip()
+    min_fee = request.GET.get('min_fee', '').strip()
+    max_fee = request.GET.get('max_fee', '').strip()
 
-    # Get institutes
+    # Institute queryset
     institutes = Institute.objects.all().select_related(
         'category'
     ).prefetch_related(
         'branches',
         'branches__location',
-        'courses'
+        'courses',
+        Prefetch(
+            'institutecourse_set',
+            queryset=InstituteCourse.objects.select_related('course'),
+            to_attr='course_fee_items'
+        )
     )
 
-    # Search
+    # Search by institute, branch or course name
     if query:
         institutes = institutes.filter(
             Q(name__icontains=query) |
@@ -108,28 +119,55 @@ def institute_list(request):
             courses__id=int(course_id)
         )
 
+    # Minimum fee filter
+    if min_fee:
+        try:
+            institutes = institutes.filter(
+                institutecourse__fees__gte=float(min_fee)
+            )
+        except ValueError:
+            min_fee = ''
+
+    # Maximum fee filter
+    if max_fee:
+        try:
+            institutes = institutes.filter(
+                institutecourse__fees__lte=float(max_fee)
+            )
+        except ValueError:
+            max_fee = ''
+
+    # Remove duplicate institutes and order by name
     institutes = institutes.distinct().order_by('name')
 
-    # Filter dropdown data
+    # Pagination
+    paginator = Paginator(institutes, 9)
+    page_number = request.GET.get('page')
+    institutes = paginator.get_page(page_number)
+
+    # Categories and courses
     categories = Category.objects.all().order_by('name')
     courses = Course.objects.all().order_by('name')
 
+    # City dropdown
     cities = Branch.objects.filter(
         is_active=True
     ).values_list(
         'city', flat=True
     ).distinct().order_by('city')
 
+    # State dropdown
     states = Branch.objects.filter(
         is_active=True
     ).values_list(
         'state', flat=True
     ).distinct().order_by('state')
 
-    # OpenStreetMap marker data
+    # Map markers
     map_points = []
 
     for institute in institutes:
+
         for branch in institute.branches.all():
 
             if not branch.is_active:
@@ -156,6 +194,7 @@ def institute_list(request):
                 ),
             })
 
+    # Context
     context = {
         'institutes': institutes,
         'categories': categories,
@@ -167,6 +206,8 @@ def institute_list(request):
         'selected_state': state,
         'selected_category': category_id,
         'selected_course': course_id,
+        'min_fee': min_fee,
+        'max_fee': max_fee,
         'map_points': map_points,
     }
 
@@ -184,10 +225,9 @@ def institute_detail(request, pk):
         Institute.objects.select_related(
             'category'
         ).prefetch_related(
-            'courses',
             'branches',
             'branches__contacts',
-            'branches__location'
+            'branches__location',
         ),
         pk=pk
     )
@@ -196,7 +236,12 @@ def institute_detail(request, pk):
         is_active=True
     )
 
-    # Prepare map markers for this institute's branches
+    # Get courses and their individual fees
+    institute_courses = InstituteCourse.objects.filter(
+        institute=institute
+    ).select_related('course').order_by('course__name')
+
+    # Prepare map markers
     map_points = []
 
     for branch in branches:
@@ -222,6 +267,7 @@ def institute_detail(request, pk):
     context = {
         'institute': institute,
         'branches': branches,
+        'institute_courses': institute_courses,
         'map_points': map_points,
     }
 
@@ -230,6 +276,7 @@ def institute_detail(request, pk):
         'institutes/institute_detail.html',
         context
     )
+
 def geocode_branch(request, branch_id):
     if request.method != "GET":
         return JsonResponse(

@@ -134,6 +134,19 @@ p {
     color: var(--midnight-navy);
 }
 
+/* INSTITUTE LOGO */
+.institute-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 5px;
+    border-radius: 12px;
+}
+
+.institute-icon {
+    overflow: hidden;
+}
+
 /* HERO */
 
 .hero-section {
@@ -545,75 +558,129 @@ p {
     margin-top: 15px;
 }
 
-/* LOGIN AND REGISTER */
+/* =================================
+   LOGIN & REGISTER PAGE
+================================= */
 
 .auth-section {
     min-height: 75vh;
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 65px 15px;
-    background:
-        radial-gradient(circle at top right, rgba(168,215,247,.09), transparent 30%);
+    padding: 60px 20px;
+    background: var(--midnight-navy);
 }
 
 .auth-card {
     width: 100%;
-    max-width: 450px;
-    padding: 35px;
+    max-width: 480px;
+    padding: 40px;
     background: var(--deep-navy);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    box-shadow: 0 20px 50px rgba(0,0,0,.2);
+    border: 1px solid rgba(168, 215, 247, 0.2);
+    border-radius: 18px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+    animation: authFadeIn 0.6s ease;
 }
 
-.register-card {
-    max-width: 520px;
+.auth-card h2 {
+    color: var(--light-text);
+    text-align: center;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.auth-subtitle {
+    color: var(--muted-text);
+    text-align: center;
+    margin-bottom: 30px;
 }
 
 .auth-icon {
     width: 65px;
     height: 65px;
-    display: grid;
-    place-items: center;
-    border-radius: 17px;
-    background: rgba(244,245,0,.10);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    background: rgba(244, 245, 0, 0.12);
     color: var(--electric-yellow);
-    font-size: 30px;
-    margin-bottom: 20px;
+    font-size: 28px;
 }
 
-.auth-card h2 {
-    color: var(--white);
-    font-weight: 800;
+.auth-card label {
+    color: var(--light-text);
+    font-weight: 500;
+    margin-bottom: 8px;
 }
 
-.auth-card > p {
-    margin-bottom: 25px;
+.auth-card .form-control {
+    background: var(--midnight-navy);
+    border: 1px solid rgba(168, 215, 247, 0.25);
+    color: var(--light-text);
+    padding: 12px 14px;
+    border-radius: 9px;
+}
+
+.auth-card .form-control::placeholder {
+    color: var(--muted-text);
+}
+
+.auth-card .form-control:focus {
+    background: var(--midnight-navy);
+    color: var(--light-text);
+    border-color: var(--glacier-blue);
+    box-shadow: 0 0 0 3px rgba(168, 215, 247, 0.12);
+}
+
+.auth-card .help-text {
+    display: block;
+    color: var(--muted-text);
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.auth-card .error-text {
+    display: block;
+    color: #ff8585;
+    font-size: 13px;
+    margin-top: 6px;
 }
 
 .auth-bottom {
+    color: var(--muted-text);
     text-align: center;
-    margin: 25px 0 0;
+    margin-top: 25px;
+    margin-bottom: 0;
 }
 
 .auth-bottom a {
+    color: var(--glacier-blue);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.auth-bottom a:hover {
     color: var(--electric-yellow);
-    font-weight: 700;
 }
 
-.help-text {
-    display: block;
-    color: var(--muted-text);
-    margin-top: 5px;
+@keyframes authFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
-.error-text {
-    display: block;
-    color: #FF9999;
-    margin-top: 5px;
+@media (max-width: 576px) {
+    .auth-card {
+        padding: 28px 20px;
+    }
 }
-
 /* DJANGO MESSAGES */
 
 .messages-container {
@@ -730,4 +797,25 @@ p {
     .auth-card {
         padding: 25px 20px;
     }
+}
+
+/* MOBILE SEARCH IMPROVEMENT */
+@media (max-width: 576px) {
+
+    .hero-search {
+        width: 100%;
+        gap: 8px;
+    }
+
+    .hero-search input {
+        flex: 1;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .hero-search button {
+        width: 100%;
+        margin-top: 5px;
+    }
+
 }

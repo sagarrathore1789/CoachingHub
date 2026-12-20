@@ -61,20 +61,29 @@ class InstituteAdmin(admin.ModelAdmin):
     inlines = [InstituteCourseInline]
 
 
+
 # INSTITUTE COURSE ADMIN
 @admin.register(InstituteCourse)
 class InstituteCourseAdmin(admin.ModelAdmin):
+
     list_display = (
         'id',
         'institute',
         'course',
+        'fees',
     )
 
-    list_filter = ('course',)
+    list_filter = (
+        'course',
+    )
 
     search_fields = (
         'institute__name',
         'course__name',
+    )
+
+    list_editable = (
+        'fees',
     )
 
     autocomplete_fields = [

@@ -1,0 +1,36 @@
+# SOFTWARE AND HARDWARE REQUIREMENTS
+
+## 1. Software Requirements
+
+| Software | Requirement |
+|---|---|
+| Operating System | Windows 10 / Windows 11 |
+| Programming Language | Python 3.13.7 |
+| Web Framework | Django 6.0.7 |
+| Database | SQLite |
+| Frontend | HTML5, CSS3, JavaScript |
+| CSS Framework | Bootstrap 5 |
+| Code Editor | Visual Studio Code |
+| Browser | Google Chrome / Microsoft Edge |
+| Map Library | MapLibre GL JS |
+| Map Provider | OpenFreeMap |
+| Version Control | Git and GitHub |
+
+## 2. Hardware Requirements
+
+| Component | Minimum Requirement |
+|---|---|
+| Processor | Intel Core i3 or equivalent |
+| RAM | 4 GB |
+| Storage | 10 GB available space |
+| Display | 1366 × 768 resolution |
+| Internet | Required for external map resources |
+| Input Devices | Keyboard and Mouse |
+
+## 3. Development Environment
+
+The CoachingHub project was developed using Visual Studio Code on Windows with Python and Django.
+
+SQLite was used for database management, while Bootstrap, HTML, CSS and JavaScript were used to develop the frontend interface.
+
+GitHub was used for source-code version control and project hosting.

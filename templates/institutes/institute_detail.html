@@ -5,6 +5,7 @@
 
 {% block content %}
 
+<!-- Page Header -->
 <section class="page-header">
     <div class="container">
         <span class="section-label">INSTITUTE DETAILS</span>
@@ -16,20 +17,33 @@
 <section class="home-section">
     <div class="container">
 
+        <!-- Institute Information -->
         <div class="detail-card">
 
             <div class="detail-heading">
+
                 <div class="institute-icon">
-                    <i class="bi bi-building"></i>
+
+                    {% if institute.logo %}
+                        <img src="{{ institute.logo.url }}"
+                             alt="{{ institute.name }} Logo"
+                             class="institute-logo">
+                    {% else %}
+                        <i class="bi bi-building"></i>
+                    {% endif %}
+
                 </div>
 
                 <div>
                     <h2>{{ institute.name }}</h2>
 
                     {% if institute.category %}
-                    <span class="institute-category">{{ institute.category.name }}</span>
+                        <span class="institute-category">
+                            {{ institute.category.name }}
+                        </span>
                     {% endif %}
                 </div>
+
             </div>
 
             <hr>
@@ -54,7 +68,7 @@
                 {% if institute.established_year %}
                 <div class="col-md-4">
                     <div class="detail-info">
-                        <span>Established</span>
+                        <span>Established Year</span>
                         <strong>{{ institute.established_year }}</strong>
                     </div>
                 </div>
@@ -63,10 +77,14 @@
                 {% if institute.website %}
                 <div class="col-md-4">
                     <div class="detail-info">
-                        <span>Website</span>
-                        <a href="{{ institute.website }}" target="_blank" rel="noopener noreferrer">
-                            Visit Website <i class="bi bi-box-arrow-up-right"></i>
-                        </a>
+                        <span>Official Website</span>
+                        <strong>
+                            <a href="{{ institute.website }}"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                Visit Website
+                            </a>
+                        </strong>
                     </div>
                 </div>
                 {% endif %}
@@ -75,56 +93,151 @@
 
         </div>
 
-
+        <!-- Courses and Fees -->
         <div class="section-heading mt-5">
-            <span class="section-label">LOCATIONS</span>
-            <h2>Our <span>Branches</span></h2>
+
+            <span class="section-label">COURSE INFORMATION</span>
+
+            <h2>Courses & <span>Fees</span></h2>
+
+            <p>Explore available courses and their fee details.</p>
+
         </div>
 
         <div class="row g-4">
 
-            {% for branch in institute.branches.all %}
+            {% for item in institute_courses %}
 
-            {% if branch.is_active %}
+            <div class="col-lg-4 col-md-6">
 
-            <div class="col-lg-6">
-                <div class="branch-card">
+                <div class="detail-card h-100">
 
-                    <h4><i class="bi bi-geo-alt-fill"></i> {{ branch.branch_name }}</h4>
+                    <div class="institute-icon mb-3">
+                        <i class="bi bi-book-half"></i>
+                    </div>
 
-                    <p>
-                        {{ branch.address }}<br>
-                        {{ branch.area }}, {{ branch.city }}, {{ branch.state }}
-                        {% if branch.pincode %}- {{ branch.pincode }}{% endif %}
-                    </p>
+                    <h4>{{ item.course.name }}</h4>
 
-                    {% if branch.contact_number %}
-                    <p><i class="bi bi-telephone"></i> {{ branch.contact_number }}</p>
+                    {% if item.course.description %}
+                        <p>
+                            {{ item.course.description|truncatewords:20 }}
+                        </p>
                     {% endif %}
 
-                    {% if branch.email %}
-                    <p><i class="bi bi-envelope"></i> {{ branch.email }}</p>
-                    {% endif %}
+                    <div class="detail-info mt-3">
+
+                        <span>Course Fees</span>
+
+                        {% if item.fees != None %}
+                            <strong>
+                                ₹{{ item.fees|floatformat:2 }}
+                            </strong>
+                        {% else %}
+                            <strong>Fees not available</strong>
+                        {% endif %}
+
+                    </div>
 
                 </div>
-            </div>
 
-            {% endif %}
+            </div>
 
             {% empty %}
 
             <div class="col-12">
+
                 <div class="empty-state">
-                    <p>No branches available.</p>
+                    <i class="bi bi-book"></i>
+                    <h4>No Courses Available</h4>
+                    <p>Course information has not been added yet.</p>
                 </div>
+
             </div>
 
             {% endfor %}
 
         </div>
 
-        <a href="{% url 'institute_list' %}" class="btn btn-outline-custom mt-4">
-            <i class="bi bi-arrow-left"></i> Back to Institutes
+        <!-- Branch Information -->
+        <div class="section-heading mt-5">
+
+            <span class="section-label">LOCATIONS</span>
+
+            <h2>Our <span>Branches</span></h2>
+
+        </div>
+
+        <div class="row g-4">
+
+            {% for branch in branches %}
+
+            <div class="col-lg-6">
+
+                <div class="branch-card">
+
+                    <h4>
+                        <i class="bi bi-geo-alt-fill"></i>
+                        {{ branch.branch_name|default:branch.city }}
+                    </h4>
+
+                    <p>
+                        {{ branch.address }}<br>
+
+                        {{ branch.area }},
+                        {{ branch.city }},
+                        {{ branch.state }}
+
+                        {% if branch.pincode %}
+                            - {{ branch.pincode }}
+                        {% endif %}
+                    </p>
+
+                    <!-- Branch Contacts -->
+                    {% for contact in branch.contacts.all %}
+
+                        {% if contact.contact_type == 'PHONE' %}
+
+                            <p>
+                                <i class="bi bi-telephone"></i>
+                                {{ contact.value }}
+                            </p>
+
+                        {% elif contact.contact_type == 'EMAIL' %}
+
+                            <p>
+                                <i class="bi bi-envelope"></i>
+                                {{ contact.value }}
+                            </p>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            {% empty %}
+
+            <div class="col-12">
+
+                <div class="empty-state">
+                    <p>No branches available.</p>
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- Back Button -->
+        <a href="{% url 'institute_list' %}"
+           class="btn btn-outline-custom mt-4">
+
+            <i class="bi bi-arrow-left"></i>
+            Back to Institutes
+
         </a>
 
     </div>
